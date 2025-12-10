@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Здоровье — это красиво</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8f9ff;
+      --text: #1a1a2e;
+      --accent: #5d5fef;
+      --soft: #e8ecff;
+      --gray: #64748b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --primary: #3b82f6;
+      --secondary: #8b5cf6;
+    }
+    [data-theme="dark"] {
+      --bg: #0f0f1e;
+      --text: #e0e0ff;
+      --accent: #7c7fff;
+      --soft: #1e1e3d;
+      --gray: #94a3b8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --primary: #60a5fa;
+      --secondary: #a78bfa;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      transition: all 0.4s ease;
+    }
+    header {
+      position: fixed;
+      top: 0; width: 100%;
+      padding: 20px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      background: rgba(248, 249, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(93,95,239,0.1);
+      transition: all 0.4s ease;
+    }
+    [data-theme="dark"] header { background: rgba(15,15,30,0.95); }
+    .logo { font-size: 2.2rem; font-weight: 800; color: var(--accent); letter-spacing: -0.5px; }
+    nav a {
+      margin-left: 40px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+    nav a:hover { color: var(--accent); }
+    nav a:hover::after { width: 100%; }
+    .theme-toggle {
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: var(--text);
+      transition: transform 0.3s ease;
+    }
+    .theme-toggle:hover { transform: rotate(180deg); }
+    .hero { height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 10%; background: linear-gradient(135deg, #ffffff 0%, #eef1ff 100%); position: relative; overflow: hidden; }
+    [data-theme="dark"] .hero { background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%); }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: radial-gradient(circle, rgba(93,95,239,0.1) 0%, transparent 70%);
+      animation: pulse 5s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+    h1 { font-size: 6rem; font-weight: 800; margin-bottom: 28px; background: linear-gradient(90deg, var(--text), var(--accent)); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .btn { padding: 18px 48px; background: var(--accent); color: white; border: none; border-radius: 50px; font-size: 1.2rem; font-weight: 600; cursor: pointer; box-shadow: 0 15px 40px rgba(93,95,239,0.3); transition: all 0.4s ease; }
+    .btn:hover { transform: translateY(-8px) scale(1.05); box-shadow: 0 25px 60px rgba(93,95,239,0.4); }
+    section { padding: 160px 8%; max-width: 1400px; margin: 0 auto; }
+    h2 { font-size: 4rem; text-align: center; margin-bottom: 90px; font-weight: 800; position: relative; }
+    h2::after { content: ''; display: block; width: 80px; height: 4px; background: var(--accent); margin: 20px auto 0; border-radius: 2px; }
+    /* Советы */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+    }
+    .tip-card {
+      background: white;
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.05);
+      transition: transform 0.3s ease;
+    }
+    [data-theme="dark"] .tip-card { background: var(--soft); }
+    .tip-card:hover { transform: translateY(-10px); }
+    .tip-card i { font-size: 3rem; color: var(--accent); margin-bottom: 20px; }
+    /* Калькулятор калорий */
+    .calc-section {
+      background: white;
+      border-radius: 32px;
+      padding: 70px;
+      box-shadow: 0 30px 100px rgba(0,0,0,0.08);
+      margin: 60px auto;
+      max-width: 1000px;
+    }
+    [data-theme="dark"] .calc-section { background: var(--soft); }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+      margin: 40px 0;
+    }
+    input, select {
+      padding: 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      font-size: 1.1rem;
+      width: 100%;
+      transition: border-color 0.3s ease;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .result {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-align: center;
+      margin: 50px 0;
+      animation: fadeIn 0.5s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    /* Трекер воды */
+    .water-tracker {
+      text-align: center;
+      margin: 60px 0;
+      background: rgba(93,95,239,0.05);
+      border-radius: 32px;
+      padding: 40px;
+    }
+    [data-theme="dark"] .water-tracker { background: rgba(124,127,255,0.05); }
+    .glass {
+      width: 140px;
+      height: 200px;
+      border: 8px solid var(--accent);
+      border-top: none;
+      border-radius: 0 0 50px 50px;
+      margin: 40px auto;
+      position: relative;
+      overflow: hidden;
+      background: rgba(93,95,239,0.1);
+      box-shadow: 0 10px 30px rgba(93,95,239,0.2);
+      transition: transform 0.3s ease;
+    }
+    .glass:hover { transform: scale(1.1); }
+    .water-level {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      transition: height 0.8s ease;
+      opacity: 0.85;
+    }
+    .water-btn {
+      padding: 16px 36px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.2rem;
+      margin: 0 10px;
+      transition: all 0.3s ease;
+    }
+    .water-btn:hover { background: var(--secondary); transform: scale(1.05); }
+    /* Кликер */
+    .clicker-section {
+      background: linear-gradient(135deg, white, var(--soft));
+      border-radius: 32px;
+      padding: 70px;
+      box-shadow: 0 30px 100px rgba(0,0,0,0.08);
+      margin: 60px auto;
+      max-width: 1000px;
+    }
+    [data-theme="dark"] .clicker-section { background: linear-gradient(135deg, var(--soft), #2a2a4d); }
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 40px;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+    #click-btn {
+      display: block;
+      margin: 0 auto 30px;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      border: none;
+      font-size: 5rem;
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    }
+    #click-btn:active { transform: scale(0.95); box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+    #energy-counter {
+      font-size: 4rem;
+      font-weight: 800;
+      text-align: center;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .click-hint { text-align: center; font-size: 1.3rem; color: var(--gray); }
+    .skins {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 30px 0;
+    }
+    .skin-btn {
+      padding: 12px 24px;
+      background: var(--soft);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .skin-btn.active { background: var(--accent); color: white; }
+    .skin-btn:hover { transform: scale(1.1); }
+    .shop {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 40px;
+    }
+    .bonus-btn {
+      background: var(--soft);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .bonus-btn:hover { background: var(--accent); color: white; transform: translateY(-5px); }
+    .bonus-price { font-weight: 600; margin-top: 10px; }
+    /* Достижения */
+    .achievements {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 25px;
+      margin-top: 50px;
+    }
+    .achievement {
+      padding: 25px;
+      background: var(--soft);
+      border-radius: 24px;
+      text-align: center;
+      opacity: 0.6;
+      transition: all 0.4s ease;
+    }
+    .achievement.unlocked {
+      opacity: 1;
+      background: linear-gradient(135deg, var(--accent), var(--secondary));
+      color: white;
+      box-shadow: 0 10px 30px rgba(93,95,239,0.3);
+    }
+    .achievement i { font-size: 2.5rem; margin-bottom: 15px; }
+    /* Новые функции: Трекер сна и журнал тренировок */
+    .sleep-tracker {
+      text-align: center;
+      margin: 60px 0;
+      background: rgba(93,95,239,0.05);
+      border-radius: 32px;
+      padding: 40px;
+    }
+    [data-theme="dark"] .sleep-tracker { background: rgba(124,127,255,0.05); }
+    .sleep-progress {
+      width: 100%;
+      height: 20px;
+      background: var(--soft);
+      border-radius: 10px;
+      margin: 20px 0;
+      position: relative;
+    }
+    .sleep-fill {
+      height: 100%;
+      background: linear-gradient(135deg, var(--warning), var(--accent));
+      border-radius: 10px;
+      transition: width 0.8s ease;
+    }
+    .workout-log {
+      background: white;
+      border-radius: 32px;
+      padding: 50px;
+      box-shadow: 0 30px 100px rgba(0,0,0,0.08);
+      margin: 60px auto;
+      max-width: 1000px;
+    }
+    [data-theme="dark"] .workout-log { background: var(--soft); }
+    .workout-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .workout-entry {
+      background: var(--soft);
+      padding: 15px;
+      border-radius: 16px;
+      margin-top: 20px;
+    }
+    @media (max-width: 768px) {
+      h1 { font-size: 4rem; }
+      h2 { font-size: 3rem; }
+      .calc-section, .clicker-section, .workout-log { padding: 50px 30px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .stats { flex-direction: column; gap: 10px; }
+      #click-btn { width: 150px; height: 150px; font-size: 4rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Здоровье</div>
+    <nav>
+      <a href="#tips">Советы</a>
+      <a href="#calc">Калькулятор</a>
+      <a href="#water">Вода</a>
+      <a href="#sleep">Сон</a>
+      <a href="#workout">Тренировки</a>
+      <a href="#clicker">Кликер</a>
+      <a href="#achievements">Достижения</a>
+    </nav>
+    <button class="theme-toggle" id="theme-toggle"><i class="fas fa-moon"></i></button>
+  </header>
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Здоровье —<br>это красиво</h1>
+      <p>Простые привычки · Калькулятор калорий · Трекеры · Игры · Советы</p>
+      <button class="btn" onclick="document.getElementById('calc').scrollIntoView({behavior:'smooth'})">
+        Рассчитать норму калорий
+      </button>
+    </div>
+  </section>
+  <!-- Советы -->
+  <section id="tips">
+    <h2>Полезные советы по здоровью</h2>
+    <div class="tips-grid">
+      <div class="tip-card">
+        <i class="fas fa-apple-alt"></i>
+        <h3>Питание</h3>
+        <p>Ешьте больше овощей и фруктов. Сбалансированное питание — ключ к энергии.</p>
+      </div>
+      <div class="tip-card">
+        <i class="fas fa-running"></i>
+        <h3>Активность</h3>
+        <p>Ходите не менее 10 000 шагов в день. Движение улучшает настроение.</p>
+      </div>
+      <div class="tip-card">
+        <i class="fas fa-bed"></i>
+        <h3>Сон</h3>
+        <p>Спите 7-9 часов в сутки. Качественный сон восстанавливает организм.</p>
+      </div>
+      <div class="tip-card">
+        <i class="fas fa-tint"></i>
+        <h3>Гидратация</h3>
+        <p>Пейте 2-3 литра воды ежедневно. Вода помогает метаболизму.</p>
+      </div>
+    </div>
+  </section>
+  <!-- Калькулятор калорий -->
+  <section id="calc">
+    <div class="calc-section">
+      <h2>Калькулятор суточной нормы калорий</h2>
+      <div class="form-grid">
+        <input type="number" id="age" placeholder="Возраст (лет)" required>
+        <select id="gender">
+          <option value="male">Мужчина</option>
+          <option value="female">Женщина</option>
+        </select>
+        <input type="number" step="0.1" id="weight" placeholder="Вес (кг)" required>
+        <input type="number" step="0.1" id="height" placeholder="Рост (см)" required>
+        <select id="activity">
+          <option value="1.2">Сидячий образ жизни</option>
+          <option value="1.375">Лёгкие тренировки 1–3 раза</option>
+          <option value="1.55">Тренировки 3–5 раз</option>
+          <option value="1.725">Тяжёлые тренировки 6–7 раз</option>
+          <option value="1.9">Профессиональный спорт</option>
+        </select>
+      </div>
+      <button class="btn" onclick="calculateCalories()">Рассчитать</button>
+      <div class="result" id="calorie-result">—</div>
+      <div id="bju-result" style="text-align:center; margin-top:20px; font-size:1.3rem;"></div>
+    </div>
+  </section>
+  <!-- Трекер воды -->
+  <section id="water">
+    <h2>Трекер потребления воды</h2>
+    <div class="water-tracker">
+      <div class="glass">
+        <div class="water-level" id="water-level"></div>
+      </div>
+      <p style="font-size:2.5rem; margin:20px 0;" id="water-counter">0 мл / 2000 мл</p>
+      <button class="water-btn" onclick="addWater(250)">+250 мл</button>
+      <button class="water-btn" onclick="addWater(500)">+500 мл</button>
+      <button class="water-btn" onclick="addWater(1000)">+1000 мл</button>
+      <button class="water-btn" style="background: var(--danger);" onclick="resetWater()">Сбросить</button>
+    </div>
+  </section>
+  <!-- Трекер сна (новая функция) -->
+  <section id="sleep">
+    <h2>Трекер сна</h2>
+    <div class="sleep-tracker">
+      <p style="font-size:2rem; margin-bottom:20px;">Сколько вы спали сегодня?</p>
+      <input type="number" id="sleep-hours" placeholder="Часы сна" min="0" max="24" step="0.5" style="max-width:300px; margin:0 auto 20px; display:block;">
+      <button class="btn" onclick="updateSleep()">Обновить</button>
+      <div class="sleep-progress">
+        <div class="sleep-fill" id="sleep-fill" style="width:0%;"></div>
+      </div>
+      <p id="sleep-status" style="font-size:1.5rem; margin-top:20px;">0 / 8 часов</p>
+    </div>
+  </section>
+  <!-- Журнал тренировок (новая функция) -->
+  <section id="workout">
+    <div class="workout-log">
+      <h2>Журнал тренировок</h2>
+      <div class="workout-form">
+        <input type="text" id="workout-type" placeholder="Тип тренировки (например, Бег)">
+        <input type="number" id="workout-duration" placeholder="Продолжительность (минуты)">
+        <input type="number" id="workout-calories" placeholder="Сожженные калории (опционально)">
+        <button class="btn" onclick="addWorkout()">Добавить</button>
+      </div>
+      <div id="workout-list"></div>
+    </div>
+  </section>
+  <!-- Кликер -->
+  <section id="clicker" class="clicker-section">
+    <h2>Накопи энергию здоровья</h2>
+    <div class="stats">
+      <span>За клик: <span id="per-click">10</span></span>
+      <span>Авто: <span id="auto-rate">0</span>/с</span>
+      <span>Множитель: <span id="multiplier">x1</span></span>
+      <span>Шаги сегодня: <span id="steps">0</span></span>
+    </div>
+    <button id="click-btn"><i class="fas fa-heart"></i></button>
+    <div id="energy-counter">0</div>
+    <p class="click-hint">энергии накоплено</p>
+    <div class="skins">
+      <button class="skin-btn active" data-skin="heart"><i class="fas fa-heart"></i></button>
+      <button class="skin-btn" data-skin="apple" title="500 энергии"><i class="fas fa-apple-alt"></i></button>
+      <button class="skin-btn" data-skin="dumbbell" title="1500"><i class="fas fa-dumbbell"></i></button>
+      <button class="skin-btn" data-skin="tint" title="3000"><i class="fas fa-tint"></i></button>
+      <button class="skin-btn" data-skin="sun" title="5000"><i class="fas fa-sun"></i></button>
+      <button class="skin-btn" data-skin="running" title="8000"><i class="fas fa-running"></i></button>
+      <button class="skin-btn" data-skin="bed" title="12000"><i class="fas fa-bed"></i></button>
+    </div>
+    <div class="shop" id="shop"></div>
+  </section>
+  <!-- Достижения -->
+  <section id="achievements">
+    <h2>Достижения</h2>
+    <div class="achievements" id="achievement-list"></div>
+  </section>
+  <script>
+    // === ТЕМНАЯ ТЕМА ===
+    const themeToggle = document.getElementById('theme-toggle');
+    if (localStorage.getItem('theme') === 'dark') {
+      document.body.setAttribute('data-theme', 'dark');
+      themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+    }
+    themeToggle.addEventListener('click', () => {
+      if (document.body.hasAttribute('data-theme')) {
+        document.body.removeAttribute('data-theme');
+        localStorage.setItem('theme', 'light');
+        themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+      } else {
+        document.body.setAttribute('data-theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+        themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+      }
+    });
+    // === ДАННЫЕ ИГРЫ ===
+    let game = {
+      energy: 0,
+      perClick: 10,
+      autoRate: 0,
+      multiplier: 1,
+      currentSkin: 'heart',
+      skins: { heart: true },
+      upgrades: { click: 0, auto: 0, multi: 0, regen: 0 },
+      water: 0,
+      steps: 0,
+      achievements: [],
+      sleep: 0,
+      workouts: []
+    };
+    const achievementsList = [
+      { id: 'first_click', name: 'Первый клик', icon: 'mouse-pointer', condition: () => game.energy >= 10 },
+      { id: 'energy_1000', name: 'Тысяча энергии!', icon: 'bolt', condition: () => game.energy >= 1000 },
+      { id: 'water_2l', name: 'Гидратация', icon: 'tint', condition: () => game.water >= 2000 },
+      { id: 'steps_10k', name: '10 000 шагов', icon: 'shoe-prints', condition: () => game.steps >= 10000 },
+      { id: 'rich', name: 'Бог здоровья', icon: 'trophy', condition: () => game.energy >= 100000 },
+      { id: 'sleep_8h', name: 'Хороший сон', icon: 'bed', condition: () => game.sleep >= 8 },
+      { id: 'workout_5', name: '5 тренировок', icon: 'dumbbell', condition: () => game.workouts.length >= 5 }
+    ];
+    function loadGame() {
+      const saved = localStorage.getItem('healthGame2025');
+      if (saved) game = { ...game, ...JSON.parse(saved) };
+      updateAll();
+      applySkin();
+      renderWorkouts();
+    }
+    function saveGame() {
+      localStorage.setItem('healthGame2025', JSON.stringify(game));
+    }
+    // === КЛИКЕР ===
+    const btn = document.getElementById('click-btn');
+    const counter = document.getElementById('energy-counter');
+    function playSound() {
+      const audio = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3');
+      audio.volume = 0.3;
+      audio.play().catch(() => {});
+    }
+    btn.addEventListener('click', (event) => {
+      const gain = game.perClick * game.multiplier;
+      game.energy += gain;
+      counter.textContent = Math.floor(game.energy).toLocaleString();
+      saveGame();
+      checkAchievements();
+      playSound();
+      if (game.energy % 5000 < gain) confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+      const float = document.createElement('div');
+      float.textContent = '+' + gain;
+      float.style.position = 'absolute';
+      float.style.left = `${event.clientX - 30}px`;
+      float.style.top = `${event.clientY - 100}px`;
+      float.style.fontSize = '2.5rem';
+      float.style.fontWeight = '800';
+      float.style.color = 'var(--accent)';
+      float.style.pointerEvents = 'none';
+      float.style.animation = 'float 1s ease-out forwards';
+      document.body.appendChild(float);
+      setTimeout(() => float.remove(), 1000);
+    });
+    function applySkin() {
+      const icons = {
+        heart: '<i class="fas fa-heart"></i>',
+        apple: '<i class="fas fa-apple-alt"></i>',
+        dumbbell: '<i class="fas fa-dumbbell"></i>',
+        tint: '<i class="fas fa-tint"></i>',
+        sun: '<i class="fas fa-sun"></i>',
+        running: '<i class="fas fa-running"></i>',
+        bed: '<i class="fas fa-bed"></i>'
+      };
+      const colors = {
+        heart: 'var(--accent)',
+        apple: 'var(--success)',
+        dumbbell: 'var(--warning)',
+        tint: 'var(--primary)',
+        sun: 'var(--danger)',
+        running: 'var(--secondary)',
+        bed: 'var(--gray)'
+      };
+      btn.innerHTML = icons[game.currentSkin];
+      btn.style.background = colors[game.currentSkin];
+    }
+    document.querySelectorAll('.skin-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const skin = b.dataset.skin;
+        const costs = { apple: 500, dumbbell: 1500, tint: 3000, sun: 5000, running: 8000, bed: 12000 };
+        if (game.skins[skin] || game.energy >= costs[skin]) {
+          if (!game.skins[skin]) {
+            game.energy -= costs[skin];
+            game.skins[skin] = true;
+            confetti({ particleCount: 200, spread: 90 });
+          }
+          game.currentSkin = skin;
+          document.querySelector('.skin-btn.active').classList.remove('active');
+          b.classList.add('active');
+          applySkin();
+          saveGame();
+        } else {
+          alert('Недостаточно энергии!');
+        }
+      });
+    });
+    // === МАГАЗИН ===
+    const upgrades = [
+      { id: 'click', name: '+10 за клик', basePrice: 100, increase: 1.5 },
+      { id: 'auto', name: 'Авто +2/сек', basePrice: 500, increase: 1.8 },
+      { id: 'multi', name: 'x2 на 60 сек', basePrice: 1000, increase: 2 },
+      { id: 'regen', name: '+5 энергии/мин', basePrice: 2000, increase: 2.5 }
+    ];
+    function renderShop() {
+      const shop = document.getElementById('shop');
+      shop.innerHTML = '';
+      upgrades.forEach(u => {
+        const level = game.upgrades[u.id] || 0;
+        const price = Math.floor(u.basePrice * Math.pow(u.increase, level));
+        const btn = document.createElement('div');
+        btn.className = 'bonus-btn';
+        btn.innerHTML = `<div>${u.name} (ур. ${level})</div><div class="bonus-price">${price} <i class="fas fa-bolt"></i></div>`;
+        btn.onclick = () => buyUpgrade(u.id, price);
+        shop.appendChild(btn);
+      });
+    }
+    function buyUpgrade(id, price) {
+      if (game.energy >= price) {
+        game.energy -= price;
+        if (id === 'click') game.perClick += 10;
+        if (id === 'auto') game.autoRate += 2;
+        if (id === 'multi') {
+          game.multiplier = 2;
+          setTimeout(() => { game.multiplier = 1; updateDisplay(); }, 60000);
+        }
+        if (id === 'regen') game.autoRate += 5 / 60; // +5 в минуту = +5/60 в секунду
+        game.upgrades[id] = (game.upgrades[id] || 0) + 1;
+        updateDisplay();
+        renderShop();
+        saveGame();
+      } else {
+        alert('Недостаточно энергии!');
+      }
+    }
+    // === КАЛЬКУЛЯТОР КАЛОРИЙ ===
+    function calculateCalories() {
+      const age = parseFloat(document.getElementById('age').value);
+      const gender = document.getElementById('gender').value;
+      const weight = parseFloat(document.getElementById('weight').value);
+      const height = parseFloat(document.getElementById('height').value);
+      const activity = parseFloat(document.getElementById('activity').value);
+      if (isNaN(age) || isNaN(weight) || isNaN(height)) return alert('Заполните все поля!');
+      let bmr;
+      if (gender === 'male') {
+        bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+      } else {
+        bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+      }
+      const maintenance = Math.round(bmr * activity);
+      const protein = Math.round(weight * 1.6);
+      const fats = Math.round(weight * 1);
+      const carbs = Math.round((maintenance - (protein*4 + fats*9)) / 4);
+      document.getElementById('calorie-result').textContent = maintenance + ' ккал/день';
+      document.getElementById('bju-result').innerHTML = `Белки: ${protein}г • Жиры: ${fats}г • Углеводы: ${carbs}г`;
+    }
+    // === ТРЕКЕР ВОДЫ ===
+    function updateWater() {
+      document.getElementById('water-counter').textContent = `${game.water} мл / 2000 мл`;
+      const percent = Math.min(game.water / 2000 * 100, 100);
+      document.getElementById('water-level').style.height = percent + '%';
+      saveGame();
+      checkAchievements();
+    }
+    function addWater(ml) {
+      game.water += ml;
+      updateWater();
+      if (game.water >= 2000) confetti({ particleCount: 150, spread: 100 });
+    }
+    function resetWater() {
+      game.water = 0;
+      updateWater();
+    }
+    // === ТРЕКЕР СНА ===
+    function updateSleep() {
+      const hours = parseFloat(document.getElementById('sleep-hours').value);
+      if (isNaN(hours) || hours < 0 || hours > 24) return alert('Введите корректное значение!');
+      game.sleep = hours;
+      const percent = Math.min(hours / 8 * 100, 100);
+      document.getElementById('sleep-fill').style.width = percent + '%';
+      document.getElementById('sleep-status').textContent = `${hours} / 8 часов`;
+      checkAchievements();
+      saveGame();
+    }
+    // === ЖУРНАЛ ТРЕНИРОВОК ===
+    function addWorkout() {
+      const type = document.getElementById('workout-type').value;
+      const duration = parseFloat(document.getElementById('workout-duration').value);
+      const calories = parseFloat(document.getElementById('workout-calories').value) || 0;
+      if (!type || isNaN(duration)) return alert('Заполните тип и продолжительность!');
+      game.workouts.push({ type, duration, calories });
+      renderWorkouts();
+      checkAchievements();
+      saveGame();
+      document.getElementById('workout-type').value = '';
+      document.getElementById('workout-duration').value = '';
+      document.getElementById('workout-calories').value = '';
+    }
+    function renderWorkouts() {
+      const list = document.getElementById('workout-list');
+      list.innerHTML = '';
+      game.workouts.forEach(w => {
+        const entry = document.createElement('div');
+        entry.className = 'workout-entry';
+        entry.innerHTML = `<strong>${w.type}</strong>: ${w.duration} мин, ${w.calories} ккал`;
+        list.appendChild(entry);
+      });
+    }
+    // === ДОСТИЖЕНИЯ ===
+    function checkAchievements() {
+      achievementsList.forEach(a => {
+        if (a.condition() && !game.achievements.includes(a.id)) {
+          game.achievements.push(a.id);
+          confetti({ particleCount: 200, spread: 90 });
+          renderAchievements();
+          saveGame();
+        }
+      });
+    }
+    function renderAchievements() {
+      const list = document.getElementById('achievement-list');
+      list.innerHTML = '';
+      achievementsList.forEach(a => {
+        const div = document.createElement('div');
+        div.className = 'achievement' + (game.achievements.includes(a.id) ? ' unlocked' : '');
+        div.innerHTML = `<i class="fas fa-${a.icon}"></i><br>${a.name}`;
+        list.appendChild(div);
+      });
+    }
+    // === АВТОКЛИК + ШАГИ ===
+    setInterval(() => {
+      if (game.autoRate > 0) {
+        game.energy += game.autoRate * game.multiplier;
+        updateDisplay();
+      }
+      game.steps += Math.floor(Math.random() * 10) + 5; // Улучшенная имитация шагов
+      document.getElementById('steps').textContent = game.steps.toLocaleString();
+      checkAchievements();
+      saveGame();
+    }, 1000);
+    function updateDisplay() {
+      counter.textContent = Math.floor(game.energy).toLocaleString();
+      document.getElementById('per-click').textContent = game.perClick;
+      document.getElementById('auto-rate').textContent = game.autoRate.toFixed(1);
+      document.getElementById('multiplier').textContent = 'x' + game.multiplier;
+    }
+    function updateAll() {
+      updateDisplay();
+      updateWater();
+      document.getElementById('sleep-fill').style.width = (game.sleep / 8 * 100) + '%';
+      document.getElementById('sleep-status').textContent = `${game.sleep} / 8 часов`;
+      renderShop();
+      renderAchievements();
+    }
+    // === ИНИЦИАЛИЗАЦИЯ ===
+    loadGame();
+    // Анимация float
+    const style = document.createElement('style');
+    style.textContent = '@keyframes float { 0% { opacity:1; transform:translateY(0) } 100% { opacity:0; transform:translateY(-100px) } }';
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>
